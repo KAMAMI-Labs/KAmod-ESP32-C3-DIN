@@ -67,16 +67,14 @@ void setup() {
     if (!sett.begin(0)) while (1){};
   }
 
-
-  i2crts.begin();
-
-  sett.temporary_wifi_access("hitec3", "rikomagicmk802");
+  //i2crts.begin();
+  sett.temporary_wifi_access("MY_WIFI_SSID", "MY_WIFI_PASS");
 
   WiFiprepare();
   delay(100);
 
   proserver.io_funcs = &ios;
-  proserver.rtc_funcs = &i2crts;
+  //proserver.rtc_funcs = &i2crts;
   proserver.pro_sett(&sett);
   proserver.begin();
   //proserver.add_action("/wifisett", HTTP_ANY, ServerTools);
@@ -92,12 +90,25 @@ void loop() {
       i++;
       if (i >= 100){
         //mess.print(MESS_NL "tick...");
-        mess.print_ip4(MESS_NL"[STA] WiFi IP: ", WiFi.localIP());
+
+        if (sett.apEN > 0){
+          mess.print(MESS_NL MESS_NL "AP SSID: ", sett.ap_ssid);
+          mess.print_ip4(MESS_NL "AP IP: ", WiFi.softAPIP());
+           mess.print(MESS_NL "AP PASS: ", sett.ap_pass);
+        } else {
+          mess.print(MESS_NL "AP Disabled");
+        }
+        if (sett.staEN > 0) {
+          mess.print(MESS_NL MESS_NL "WiFi SSID: ", sett.sta_ssid);
+          mess.print_ip4(MESS_NL "WiFi IP: ", WiFi.localIP());
+        } else {
+          mess.print(MESS_NL "WiFi Disabled");
+        }
         rs485.print(MESS_NL "RS485 test");
 
-        mess.print("\rTime=", (int32_t)i2crts.myRTC->getMinute());
-        mess.print(":");
-        mess.print((int32_t)i2crts.myRTC->getSecond());
+        //mess.print("\rTime=", (int32_t)i2crts.myRTC->getMinute());
+        //mess.print(":");
+        //mess.print((int32_t)i2crts.myRTC->getSecond());
 
         i = 0;
       }
