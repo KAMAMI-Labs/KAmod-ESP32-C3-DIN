@@ -36,6 +36,7 @@ class RsBus{
 
         static void print(const char* mess);
         static void print(char* mess);
+        static void print(ProBuff* srcBuff);
         static void print(String* smess);
         static void print(uint32_t val);
 
@@ -43,8 +44,6 @@ class RsBus{
         static void print(const char* mess, uint8_t* txt);
         static void print(const char* mess, String stxt);
         static void print(const char* mess, uint32_t val);
-
-        static void rxtrans(ProBuff* destbuff);
 };
 
 

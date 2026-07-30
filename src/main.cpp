@@ -85,6 +85,8 @@ void setup() {
 //------------------------------------------------------------
 void loop() {
     uint32_t i = 0;
+    uint32_t rec_len = 0;
+    uint32_t rec_del = 11;
 
     while (1){
       i++;
@@ -113,9 +115,17 @@ void loop() {
         i = 0;
       }
 
-      if (rs485.rxbase()->fill_get() > 0){
-        rs485.rxtrans(mess.txbase());
+      if (rec_len == rs485.rxbase()->fill_get()) {
+        if (rec_del <= 10) rec_del++;
+      } else {
+        rec_del = 0;
       }
+      if (rec_del == 10) {
+        mess.print(MESS_NL "RS485 REC");
+        rs485.print(MESS_NL "RS485 REC: ");
+        rs485.print((ProBuff*)rs485.rxbase());
+      }
+      rec_len = rs485.rxbase()->fill_get();
 
       delay(100);
     }

@@ -26,8 +26,11 @@ void RsBus::begin(uint32_t baud, uint32_t txen_pin){
     RsBus::tx_en_pin_ = txen_pin;
     pinMode(RsBus::tx_en_pin_, OUTPUT);
     digitalWrite(RsBus::tx_en_pin_, 0);
-    ser_->begin(baud);
-    
+    //pinMode(20, INPUT);
+    ser_->setMode(UART_MODE_RS485_HALF_DUPLEX);
+    ser_->begin(baud, SERIAL_8N1, 20, 21);
+    gpio_pullup_dis(GPIO_NUM_20);
+
     rsbusMutex = xSemaphoreCreateRecursiveMutex(); 
     xTaskCreate(rsbusTask, "RSbusTask", RSBUS_TASK_STACK, (void*)NULL, RSBUS_TASK_PRIO, &RsBus::rsbusTaskHandle_);
 }
@@ -46,7 +49,9 @@ ProBuff* RsBus::txbase(){
 
 void RsBus::rsbusTask(void* obj){
     uint32_t i = 0;
+    uint32_t rec_delay = 0;
     int32_t c;
+
     
     while(1){
         if (RsBus::ser_->available()){
@@ -74,6 +79,10 @@ void RsBus::rsbusTask(void* obj){
             }
             RsBus::ser_->flush(true);
             digitalWrite(RsBus::tx_en_pin_, 0);
+            //Clear buffer
+            //while (RsBus::ser_->available()){
+            //    RsBus::ser_->read();
+            //}
         }
 
         if (RsBus::buff_->data_check()){
@@ -94,6 +103,16 @@ void RsBus::print(const char* mess){
 
 void RsBus::print(char* mess){
     RsBus::print((const char*)mess);
+}
+
+//-----------------------------------------------------------------------------------
+void RsBus::print(ProBuff* srcBuff){
+    if (xSemaphoreTakeRecursive(rsbusMutex, portMAX_DELAY)){
+        while (srcBuff->data_check()){
+            RsBus::buff_->text_add((char)srcBuff->data_get());
+        }
+        xSemaphoreGiveRecursive(rsbusMutex);
+    }
 }
 
 void RsBus::print(String* smess){
@@ -141,10 +160,6 @@ void RsBus::print(const char* mess, uint32_t val){
         print(mess); print(val);
         xSemaphoreGiveRecursive(rsbusMutex);
     }
-}
-
-void RsBus::rxtrans(ProBuff* destbuff){
-    RsBus::rbuff_->copyb2b(destbuff);
 }
 
 //-----------------------------------------------------------------------------------

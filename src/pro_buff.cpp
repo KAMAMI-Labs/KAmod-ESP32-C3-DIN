@@ -223,6 +223,18 @@ uint32_t ProBuff::copyb2b(ProBuff* destbuff){
 	while (track_ != fill_){
 		data = data_get();
 		destbuff->add(data);
+		i++;
+	}
+	return i;
+}
+
+//-----------------------------------------------------------------------------------
+uint32_t ProBuff::copy_from_buff(ProBuff* srcbuff){
+	uint8_t data;
+	uint32_t i = 0;
+	while (srcbuff->track_ != srcbuff->fill_){
+		data = srcbuff->data_get();
+		add(data);
 	}
 	return i;
 }

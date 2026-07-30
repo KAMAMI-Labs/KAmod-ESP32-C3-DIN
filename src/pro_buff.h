@@ -39,6 +39,7 @@ class ProBuff{
         bool hex_add(uint32_t val);
 
         uint32_t copyb2b(ProBuff* destbuff);
+        uint32_t copy_from_buff(ProBuff* srcbuff);
 };
 #endif
 
